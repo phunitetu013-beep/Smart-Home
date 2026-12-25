@@ -1,1 +1,76 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnergyZero API Test</title>
+<style>
+body {
+    background: #10141c;
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 30px;
+}
+pre {
+    background: #202936;
+    padding: 20px;
+    border-radius: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+</style>
+</head>
+<body>
 
+<h1>Smart Home | Energietest</h1>
+<h2 id="status">🟠 Verbinding maken...</h2>
+<pre id="resultaat"></pre>
+
+<script>
+async function testEnergy() {
+    try {
+        const datum = new Intl.DateTimeFormat("nl-NL", {
+            timeZone: "Europe/Amsterdam",
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric"
+        }).format(new Date());
+
+        const url =
+            "https://public.api.energyzero.nl/v1/prices" +
+            "?date=" + datum +
+            "&interval=INTERVAL_HOUR" +
+            "&energy_type=ENERGY_TYPE_ELECTRICITY";
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data.base) || !data.base.length) {
+            throw new Error("Geen basisprijzen ontvangen");
+        }
+
+        document.getElementById("status").textContent =
+            "🟢 Verbinding geslaagd";
+
+        document.getElementById("resultaat").textContent =
+            JSON.stringify(data, null, 2);
+
+    } catch (error) {
+        document.getElementById("status").textContent =
+            "🔴 Verbinding mislukt";
+
+        document.getElementById("resultaat").textContent =
+            error.message;
+    }
+}
+
+testEnergy();
+</script>
+
+</body>
+</html>
